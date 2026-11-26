@@ -1,0 +1,6 @@
+# Maven build
+target/
+
+# IntelliJ IDEA
+.idea/
+*.iml
