@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fornecedores · E-commerce de Livros</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topo">
+    <h1>Fornecedores</h1>
+    <p class="usuario">Usuário: <strong id="usuario">…</strong></p>
+  </header>
+
+  <main>
+    <section class="painel" aria-labelledby="tBusca">
+      <h2 id="tBusca">Buscar fornecedor</h2>
+      <form id="formBusca" class="grade">
+        <label>Código <input id="bCodigo" maxlength="10"></label>
+        <label>Razão social <input id="bRazao" maxlength="100"></label>
+        <label>Nome fantasia <input id="bFantasia" maxlength="60"></label>
+        <label>CNPJ <input id="bCnpj" maxlength="18" placeholder="00.000.000/0000-00"></label>
+        <label>Cidade <input id="bCidade" maxlength="60"></label>
+        <label>Estado <select id="bEstado"></select></label>
+        <label>Status
+          <select id="bStatus">
+            <option value="ATIVO">Ativo</option>
+            <option value="INATIVO">Inativo</option>
+            <option value="TODOS" selected>Todos</option>
+          </select>
+        </label>
+        <div class="rodape-form"><button type="submit" class="primario">Buscar</button></div>
+      </form>
+    </section>
+
+    <section class="painel" aria-labelledby="tResultado">
+      <div class="barra">
+        <h2 id="tResultado">Resultado</h2>
+        <div class="acoes">
+          <button id="btnNovo" class="primario" disabled>Novo</button>
+          <button id="btnVisualizar" disabled>Visualizar</button>
+          <button id="btnAlterar" disabled>Alterar</button>
+          <button id="btnInativar" disabled>Inativar</button>
+          <button id="btnAtivar" disabled>Ativar</button>
+        </div>
+      </div>
+      <p id="msgBusca" class="msg" role="status">Faça uma busca para habilitar o cadastro de um novo fornecedor.</p>
+      <div class="tabela-wrap">
+        <table>
+          <thead>
+            <tr><th>Código</th><th>Razão social</th><th>Nome fantasia</th><th>CNPJ</th><th>Cidade</th><th>Estado</th><th>Status</th></tr>
+          </thead>
+          <tbody id="corpo"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="dlgCadastro">
+    <form id="formCad">
+      <div class="dlg-topo">
+        <h2 id="tituloCad">Novo fornecedor</h2>
+        <p class="usuario">Usuário: <strong class="nomeUsuario"></strong></p>
+      </div>
+      <div id="erroCad" class="erro" role="alert" hidden></div>
+
+      <fieldset>
+        <legend>Dados cadastrais <span id="cStatus" class="status"></span></legend>
+        <div class="grade">
+          <label>Código <input id="cCodigo" readonly></label>
+          <label>Razão social <input id="cRazao" maxlength="100"></label>
+          <label>Nome fantasia <input id="cFantasia" maxlength="60"></label>
+          <label>CNPJ <input id="cCnpj" maxlength="18" placeholder="00.000.000/0000-00"></label>
+          <label>E-mail <input id="cEmail" maxlength="100"></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Telefone</legend>
+        <div class="grade">
+          <label>Tipo <select id="cTipoTel"></select></label>
+          <label>DDD <input id="cDdd" maxlength="2" inputmode="numeric"></label>
+          <label>Número <input id="cNumTel" maxlength="10" inputmode="numeric"></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Endereço</legend>
+        <div class="grade">
+          <label>Tipo de logradouro <select id="cTipoLog"></select></label>
+          <label>Logradouro <input id="cLogradouro" maxlength="100"></label>
+          <label>Número <input id="cNumero" maxlength="10"></label>
+          <label>Complemento (opcional) <input id="cComplemento" maxlength="60"></label>
+          <label>Bairro <input id="cBairro" maxlength="60"></label>
+          <label>CEP <input id="cCep" maxlength="9" inputmode="numeric"></label>
+          <label>Cidade <input id="cCidade" maxlength="60"></label>
+          <label>Estado <select id="cEstado"></select></label>
+          <label>País <select id="cPais"></select></label>
+        </div>
+      </fieldset>
+
+      <div class="rodape-form">
+        <button type="button" id="btnCancelarCad">Cancelar</button>
+        <button type="button" id="btnSalvar" class="primario">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlgStatus">
+    <form id="formStatus">
+      <div class="dlg-topo">
+        <h2 id="tituloStatus">Inativar fornecedor</h2>
+        <p class="usuario">Usuário: <strong class="nomeUsuario"></strong></p>
+      </div>
+      <p id="sFornecedor" class="msg"></p>
+      <div id="erroStatus" class="erro" role="alert" hidden></div>
+      <div class="grade um">
+        <label>Categoria <select id="sCategoria"></select></label>
+        <label>Justificativa <textarea id="sJustificativa" rows="4" maxlength="255"></textarea></label>
+      </div>
+      <div class="rodape-form">
+        <button type="button" id="btnCancelarStatus">Cancelar</button>
+        <button type="button" id="btnConfirmar" class="primario">Confirmar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="aviso" role="status" hidden></div>
+  <script src="js/app.js"></script>
+</body>
+</html>
