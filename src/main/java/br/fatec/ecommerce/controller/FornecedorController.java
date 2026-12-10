@@ -61,13 +61,20 @@ public class FornecedorController {
         return fachada.ativar(id, req.categoriaId(), req.justificativa());
     }
 
+    /** Demonstra a RN0086: só fornecedor ATIVO pode ser informado em entrada em estoque. */
+    @GetMapping("/fornecedores/{id}/entrada-estoque")
+    public Map<String, String> validarEntradaEstoque(@PathVariable Long id) {
+        fachada.validarEntradaEstoque(id);
+        return Map.of("mensagem", "Fornecedor ativo: entrada em estoque permitida.");
+    }
+
     @GetMapping("/dominios")
     public Map<String, List<? extends EntidadeDominio>> dominios() {
         return fachada.dominios();
     }
 
     @GetMapping("/usuario")
-    public Map<String, String> usuario() {
-        return Map.of("nome", usuario.nome());
+    public Map<String, Object> usuario() {
+        return Map.of("nome", usuario.nome(), "perfil", usuario.perfil(), "permissoes", usuario.permissoes());
     }
 }

@@ -3,8 +3,20 @@
 const $ = (seletor) => document.querySelector(seletor);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g,
   (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const fmtCnpj = (c) => (c && c.length === 14)
-  ? c.replace(/^(.{2})(.{3})(.{3})(.{4})(.{2})$/, '$1.$2.$3/$4-$5') : (c || '');
+
+/* Máscaras de digitação (só visual: o backend remove tudo com regex antes de validar e gravar) */
+const mascaras = {
+  cnpj: (v) => v.toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 14)
+    .replace(/^(.{2})(.{0,3})(.{0,3})(.{0,4})(.{0,2}).*/, (m, a, b, c, d, e) =>
+      a + (b ? '.' + b : '') + (c ? '.' + c : '') + (d ? '/' + d : '') + (e ? '-' + e : '')),
+  cep: (v) => v.replace(/\D/g, '').slice(0, 8).replace(/^(\d{5})(\d+)/, '$1-$2'),
+  telefone: (v) => {
+    const d = v.replace(/\D/g, '').slice(0, 9);
+    return d.length > 8 ? d.replace(/^(\d{5})(\d+)/, '$1-$2') : d.replace(/^(\d{4})(\d+)/, '$1-$2');
+  },
+  ddd: (v) => v.replace(/\D/g, '').slice(0, 2)
+};
+const fmtCnpj = (c) => mascaras.cnpj(c || '');
 
 let dominios = {};
 let fornecedores = [];
@@ -13,6 +25,8 @@ let consultou = false;       // "Novo" só habilita depois de uma consulta (CA05
 let cnpjConsulta = '';       // CNPJ usado na busca, recuperado no novo cadastro (P1.3)
 let modo = 'novo';           // novo | alterar | ver
 let acaoStatus = 'inativar'; // inativar | ativar
+let permissoes = new Set();  // FORNECEDOR_* do usuário autenticado
+const pode = (p) => permissoes.has(p);
 
 class ApiError extends Error {
   constructor(erros) { super(erros.join(' ')); this.erros = erros; }
@@ -20,6 +34,7 @@ class ApiError extends Error {
 
 async function api(url, opcoes = {}) {
   const resp = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...opcoes });
+  if (resp.status === 401) { location.href = '/login.html'; throw new ApiError(['Sessão expirada.']); }
   const corpo = await resp.json().catch(() => null);
   if (!resp.ok) {
     throw new ApiError((corpo && corpo.erros) || ['Não foi possível concluir a operação (erro ' + resp.status + ').']);
@@ -51,11 +66,12 @@ function mostrarErros(seletor, e) {
 
 function atualizarBotoes() {
   const f = fornecedores.find((x) => x.id === selecionado);
-  $('#btnNovo').disabled = !consultou;
-  $('#btnVisualizar').disabled = !f;
-  $('#btnAlterar').disabled = !f;
-  $('#btnInativar').disabled = !(f && f.status === 'ATIVO');
-  $('#btnAtivar').disabled = !(f && f.status === 'INATIVO');
+  $('#formBusca button[type=submit]').disabled = !pode('FORNECEDOR_CONSULTAR');
+  $('#btnNovo').disabled = !(consultou && pode('FORNECEDOR_INCLUIR'));
+  $('#btnVisualizar').disabled = !(f && pode('FORNECEDOR_CONSULTAR'));
+  $('#btnAlterar').disabled = !(f && pode('FORNECEDOR_ALTERAR'));
+  $('#btnInativar').disabled = !(f && f.status === 'ATIVO' && pode('FORNECEDOR_INATIVAR'));
+  $('#btnAtivar').disabled = !(f && f.status === 'INATIVO' && pode('FORNECEDOR_ATIVAR'));
 }
 
 /* ---------- P1: busca e resultado ---------- */
@@ -89,6 +105,18 @@ async function buscar() {
   atualizarBotoes();
 }
 
+function limparBusca() {
+  $('#formBusca').reset();
+  fornecedores = [];
+  selecionado = null;
+  consultou = false;
+  cnpjConsulta = '';
+  $('#corpo').innerHTML = '';
+  $('#msgBusca').textContent = 'Faça uma busca para habilitar o cadastro de um novo fornecedor.';
+  atualizarBotoes();
+  $('#bCodigo').focus();
+}
+
 function selecionar(id) {
   selecionado = id;
   document.querySelectorAll('#corpo tr').forEach((tr) => tr.classList.toggle('selecionada', Number(tr.dataset.id) === id));
@@ -104,18 +132,18 @@ function preencher(f) {
   $('#cEmail').value = f.email;
   $('#cTipoTel').value = f.telefone.tipoTelefone.id;
   $('#cDdd').value = f.telefone.ddd;
-  $('#cNumTel').value = f.telefone.numero;
+  $('#cNumTel').value = mascaras.telefone(f.telefone.numero);
   const e = f.endereco;
   $('#cTipoLog').value = e.tipoLogradouro.id;
   $('#cLogradouro').value = e.logradouro;
   $('#cNumero').value = e.numero;
   $('#cComplemento').value = e.complemento || '';
   $('#cBairro').value = e.bairro;
-  $('#cCep').value = e.cep;
+  $('#cCep').value = mascaras.cep(e.cep);
   $('#cCidade').value = e.cidade;
   $('#cEstado').value = e.estado.id;
   $('#cPais').value = e.pais.id;
-  $('#cStatus').textContent = f.status === 'ATIVO' ? '· Ativo' : '· Inativo';
+  $('#cStatus').textContent = f.status === 'ATIVO' ? 'Ativo' : 'Inativo';
   $('#cStatus').className = 'status ' + f.status;
 }
 
@@ -194,8 +222,10 @@ async function iniciar() {
   try {
     const [d, u] = await Promise.all([api('/api/dominios'), api('/api/usuario')]);
     dominios = d;
-    $('#usuario').textContent = u.nome;                                        // P3
-    document.querySelectorAll('.nomeUsuario').forEach((el) => { el.textContent = u.nome; });
+    permissoes = new Set(u.permissoes);
+    const identificacao = u.nome + ' (' + u.perfil + ')';                      // P3
+    $('#usuario').textContent = identificacao;
+    document.querySelectorAll('.nomeUsuario').forEach((el) => { el.textContent = identificacao; });
     const estado = (e) => e.sigla + ' – ' + e.nome;
     opcoes($('#bEstado'), d.estados, estado, 'Todos');
     opcoes($('#cEstado'), d.estados, estado, 'Selecione');
@@ -208,9 +238,15 @@ async function iniciar() {
   atualizarBotoes();
 }
 
+[['bCnpj', 'cnpj'], ['cCnpj', 'cnpj'], ['cCep', 'cep'], ['cNumTel', 'telefone'], ['cDdd', 'ddd']].forEach(([id, tipo]) =>
+  $('#' + id).addEventListener('input', (ev) => { ev.target.value = mascaras[tipo](ev.target.value); }));
+
 $('#formBusca').addEventListener('submit', (ev) => { ev.preventDefault(); buscar(); });
 // Alterou os parâmetros: exige nova busca antes de permitir "Novo" (P1.3 / CA05)
-$('#formBusca').addEventListener('input', () => { consultou = false; atualizarBotoes(); });
+const invalidarConsulta = () => { consultou = false; atualizarBotoes(); };
+$('#formBusca').addEventListener('input', invalidarConsulta);
+$('#formBusca').addEventListener('change', invalidarConsulta);
+$('#btnLimpar').addEventListener('click', limparBusca);
 $('#corpo').addEventListener('click', (ev) => {
   const tr = ev.target.closest('tr');
   if (tr) selecionar(Number(tr.dataset.id));
@@ -230,5 +266,9 @@ $('#btnConfirmar').addEventListener('click', confirmarStatus);
 $('#btnCancelarStatus').addEventListener('click', () => $('#dlgStatus').close());
 $('#formCad').addEventListener('submit', (ev) => ev.preventDefault());
 $('#formStatus').addEventListener('submit', (ev) => ev.preventDefault());
+
+$('#btnSair').addEventListener('click', () => {
+  fetch('/logout', { method: 'POST' }).finally(() => { location.href = '/login.html'; });
+});
 
 iniciar();

@@ -6,6 +6,7 @@ import br.fatec.ecommerce.model.Fornecedor;
 import br.fatec.ecommerce.model.Operacao;
 import br.fatec.ecommerce.model.Telefone;
 import br.fatec.ecommerce.util.Cnpj;
+import br.fatec.ecommerce.util.Mascara;
 import org.springframework.stereotype.Component;
 
 /** Tira máscaras e espaços antes das validações (CNPJ, DDD, telefone, CEP). */
@@ -41,6 +42,6 @@ public class PadronizarDadosFornecedor implements IStrategy {
     }
 
     private static String digitos(String s) {
-        return s == null ? null : limpar(s.replaceAll("\\D", ""));
+        return limpar(Mascara.somenteDigitos(s));
     }
 }

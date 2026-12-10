@@ -4,6 +4,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
@@ -13,7 +14,8 @@ import lombok.Setter;
 
 /** Cada inativação/ativação, com categoria e justificativa (RN0084 / RN0085). */
 @Entity
-@Table(name = "fornecedor_status_historico")
+@Table(name = "fornecedor_status_historico",
+        indexes = @Index(name = "idx_historico_fornecedor", columnList = "fornecedor_id, data_hora"))
 @Getter
 @Setter
 public class FornecedorStatusHistorico extends EntidadeDominio {

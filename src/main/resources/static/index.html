@@ -9,7 +9,7 @@
 <body>
   <header class="topo">
     <h1>Fornecedores</h1>
-    <p class="usuario">Usuário: <strong id="usuario">…</strong></p>
+    <p class="usuario">Usuário: <strong id="usuario">…</strong> <button type="button" id="btnSair">Sair</button></p>
   </header>
 
   <main>
@@ -29,7 +29,10 @@
             <option value="TODOS" selected>Todos</option>
           </select>
         </label>
-        <div class="rodape-form"><button type="submit" class="primario">Buscar</button></div>
+        <div class="rodape-form">
+          <button type="button" id="btnLimpar" class="secundario">Limpar</button>
+          <button type="submit" class="primario">Buscar</button>
+        </div>
       </form>
     </section>
 
@@ -40,7 +43,7 @@
           <button id="btnNovo" class="primario" disabled>Novo</button>
           <button id="btnVisualizar" disabled>Visualizar</button>
           <button id="btnAlterar" disabled>Alterar</button>
-          <button id="btnInativar" disabled>Inativar</button>
+          <button id="btnInativar" class="perigo" disabled>Inativar</button>
           <button id="btnAtivar" disabled>Ativar</button>
         </div>
       </div>
@@ -80,7 +83,7 @@
         <div class="grade">
           <label>Tipo <select id="cTipoTel"></select></label>
           <label>DDD <input id="cDdd" maxlength="2" inputmode="numeric"></label>
-          <label>Número <input id="cNumTel" maxlength="10" inputmode="numeric"></label>
+          <label>Número <input id="cNumTel" maxlength="10" inputmode="numeric" placeholder="00000-0000"></label>
         </div>
       </fieldset>
 
@@ -92,7 +95,7 @@
           <label>Número <input id="cNumero" maxlength="10"></label>
           <label>Complemento (opcional) <input id="cComplemento" maxlength="60"></label>
           <label>Bairro <input id="cBairro" maxlength="60"></label>
-          <label>CEP <input id="cCep" maxlength="9" inputmode="numeric"></label>
+          <label>CEP <input id="cCep" maxlength="9" inputmode="numeric" placeholder="00000-000"></label>
           <label>Cidade <input id="cCidade" maxlength="60"></label>
           <label>Estado <select id="cEstado"></select></label>
           <label>País <select id="cPais"></select></label>
@@ -100,7 +103,7 @@
       </fieldset>
 
       <div class="rodape-form">
-        <button type="button" id="btnCancelarCad">Cancelar</button>
+        <button type="button" id="btnCancelarCad" class="secundario">Cancelar</button>
         <button type="button" id="btnSalvar" class="primario">Salvar</button>
       </div>
     </form>
@@ -119,7 +122,7 @@
         <label>Justificativa <textarea id="sJustificativa" rows="4" maxlength="255"></textarea></label>
       </div>
       <div class="rodape-form">
-        <button type="button" id="btnCancelarStatus">Cancelar</button>
+        <button type="button" id="btnCancelarStatus" class="secundario">Cancelar</button>
         <button type="button" id="btnConfirmar" class="primario">Confirmar</button>
       </div>
     </form>

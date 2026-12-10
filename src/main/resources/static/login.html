@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar · E-commerce de Livros</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <section class="painel login-caixa">
+    <h1>E-commerce de Livros</h1>
+    <h2>Entrar</h2>
+    <div id="erro" class="erro" role="alert" hidden>Usuário ou senha inválidos.</div>
+    <form method="post" action="/login" class="grade um">
+      <label>Usuário <input name="username" autocomplete="username" required autofocus></label>
+      <label>Senha <input name="password" type="password" autocomplete="current-password" required></label>
+      <div class="rodape-form"><button type="submit" class="primario">Entrar</button></div>
+    </form>
+  </section>
+  <script>if (location.search.includes('erro')) document.getElementById('erro').hidden = false;</script>
+</body>
+</html>

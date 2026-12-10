@@ -18,7 +18,9 @@ import lombok.Setter;
                 @UniqueConstraint(name = "uk_fornecedor_codigo", columnNames = "codigo")},
         indexes = {
                 @Index(name = "idx_fornecedor_razao_social", columnList = "razao_social"),
-                @Index(name = "idx_fornecedor_nome_fantasia", columnList = "nome_fantasia")})
+                @Index(name = "idx_fornecedor_nome_fantasia", columnList = "nome_fantasia"),
+                @Index(name = "idx_fornecedor_cidade", columnList = "cidade"),
+                @Index(name = "idx_fornecedor_status", columnList = "status")})
 @Getter
 @Setter
 public class Fornecedor extends EntidadeDominio {

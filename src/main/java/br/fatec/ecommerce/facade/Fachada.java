@@ -21,7 +21,6 @@ import br.fatec.ecommerce.strategy.GerarCodigoFornecedor;
 import br.fatec.ecommerce.strategy.IStrategy;
 import br.fatec.ecommerce.strategy.PadronizarDadosFornecedor;
 import br.fatec.ecommerce.strategy.RegistrarLogTransacao;
-import br.fatec.ecommerce.strategy.ValidarCnpj;
 import br.fatec.ecommerce.strategy.ValidarCnpjUnico;
 import br.fatec.ecommerce.strategy.ValidarDadosObrigatoriosFornecedor;
 import br.fatec.ecommerce.strategy.ValidarFormatoFornecedor;
@@ -56,7 +55,7 @@ public class Fachada implements IFachada {
     public Fachada(FornecedorDAO fornecedorDAO, DominioDAO dominioDAO, HistoricoStatusDAO historicoDAO,
                    UsuarioContexto usuario,
                    PadronizarDadosFornecedor padronizar, ValidarDadosObrigatoriosFornecedor obrigatorios,
-                   ValidarFormatoFornecedor formato, ValidarCnpj cnpjValido, ValidarCnpjUnico cnpjUnico, DefinirStatusInicial statusInicial,
+                   ValidarFormatoFornecedor formato, ValidarCnpjUnico cnpjUnico, DefinirStatusInicial statusInicial,
                    ValidarTransicaoStatus transicao, ValidarMotivoStatus motivo,
                    ValidarFornecedorAtivoEntradaEstoque ativoEstoque,
                    GerarCodigoFornecedor gerarCodigo, RegistrarLogTransacao log) {
@@ -66,8 +65,8 @@ public class Fachada implements IFachada {
         this.usuario = usuario;
 
         // Catálogo de regras por operação: a ordem da lista é a ordem de execução.
-        antes.put(Operacao.SALVAR, List.of(padronizar, obrigatorios, formato, cnpjValido, cnpjUnico, statusInicial));
-        antes.put(Operacao.ALTERAR, List.of(padronizar, obrigatorios, formato, cnpjValido, cnpjUnico));
+        antes.put(Operacao.SALVAR, List.of(padronizar, obrigatorios, formato, cnpjUnico, statusInicial));
+        antes.put(Operacao.ALTERAR, List.of(padronizar, obrigatorios, formato, cnpjUnico));
         antes.put(Operacao.INATIVAR, List.of(transicao, motivo));
         antes.put(Operacao.ATIVAR, List.of(transicao, motivo));
         antes.put(Operacao.ENTRADA_ESTOQUE, List.of(ativoEstoque));
